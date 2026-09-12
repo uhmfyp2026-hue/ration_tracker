@@ -162,7 +162,6 @@
     margin-bottom: 12px;
   }
   .list-head .section-label { margin-bottom: 0; }
-  .filter-wrap { display: flex; gap: 6px; align-items: center; }
   .filter-input {
     font-size: 13px; padding: 6px 10px;
     border: 1.5px solid var(--border-strong);
@@ -172,13 +171,14 @@
     outline: none;
     font-family: 'DM Sans', sans-serif;
     flex: 1;
+    min-width: 0;
   }
   .filter-input:focus { border-color: var(--accent); }
   .filter-section { margin-bottom: 12px; }
   .filter-section .section-label { margin-bottom: 8px; }
   .filter-wrap { display: flex; gap: 6px; }
   .clear-filter-btn {
-    width: 32px; height: 32px;
+    width: 32px; height: 32px; flex-shrink: 0;
     border: 1.5px solid var(--border-strong);
     background: var(--surface);
     border-radius: var(--radius-sm);
@@ -187,7 +187,7 @@
   }
   .clear-filter-btn:hover { background: var(--red-soft); color: var(--red); border-color: var(--red); }
 
-  /* ---- DAY GROUPS ---- */
+  /* ---- CATEGORY GROUPS ---- */
   .rations-list { display: flex; flex-direction: column; gap: 10px; }
   .day-group {
     background: var(--surface);
@@ -207,6 +207,12 @@
   }
   .day-header:hover { background: var(--surface2); }
   .day-left { display: flex; align-items: center; gap: 12px; }
+  .cat-icon {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--accent-soft); color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: 16px;
+  }
   .day-date-block { }
   .day-date-text { font-size: 15px; font-weight: 600; color: var(--text); }
   .day-meta { font-size: 12px; color: var(--text2); margin-top: 2px; }
@@ -242,11 +248,15 @@
   .check-btn.taken { background: var(--green); border-color: var(--green); }
   .check-btn i { font-size: 14px; color: white; }
 
+  .item-main { flex: 1; min-width: 0; }
   .item-name {
-    flex: 1; font-size: 14px; color: var(--text);
+    font-size: 14px; color: var(--text);
     transition: color 0.15s;
   }
   .item-name.taken { color: var(--text3); text-decoration: line-through; }
+  .item-sub { display: flex; align-items: center; gap: 6px; margin-top: 2px; flex-wrap: wrap; }
+  .item-qty { font-size: 11px; color: var(--text2); background: var(--surface2); padding: 1px 7px; border-radius: 999px; }
+  .item-date { font-size: 11px; color: var(--text3); }
 
   .item-badge {
     font-size: 11px; padding: 3px 9px; border-radius: 999px;
@@ -446,6 +456,16 @@
         </select>
       </div>
     </div>
+    <div class="row2">
+      <div class="field">
+        <label for="inQty">Quantity</label>
+        <input type="text" id="inQty" placeholder="e.g. 2 kg, 1 litre, 6 pcs">
+      </div>
+      <div class="field">
+        <label for="inCategory">Category</label>
+        <select id="inCategory" title="Select category"></select>
+      </div>
+    </div>
     <div class="name-row">
       <div class="field">
         <label>Item name</label>
@@ -460,11 +480,12 @@
     <div class="pills" id="quickPills"></div>
   </div>
 
-<div style="margin-bottom:12px;">
-  <div class="section-label" style="margin-bottom:8px;">Filter by date</div>
-  <div class="filter-wrap" style="display:flex;gap:6px;">
-    <input type="date" id="filterDate" class="filter-input" style="flex:1;" oninput="render()">
-    <button type="button" class="clear-filter-btn" onclick="clearFilter()" title="Clear filter"><i class="ti ti-x" style="font-size:15px"></i></button>
+<div class="filter-section">
+  <div class="section-label">Filter</div>
+  <div class="filter-wrap">
+    <input type="date" id="filterDate" class="filter-input" oninput="render()">
+    <select id="filterCategory" class="filter-input" onchange="render()"></select>
+    <button type="button" class="clear-filter-btn" onclick="clearFilter()" title="Clear filters"><i class="ti ti-x" style="font-size:15px"></i></button>
   </div>
 </div>
 <div class="list-head">
@@ -567,16 +588,50 @@ function initPin() {
 }
 
 initPin();
-  const QUICK_ITEMS = ['Rice','Dal','Oil','Sugar','Wheat','Salt','Flour','Lentils','Tea','Ghee'];
+
+  // ---- CATEGORIES ----
+  const CATEGORIES = [
+    { id: 'food',       label: 'Food',                icon: 'ti-apple' },
+    { id: 'cooking',    label: 'Cooking Essentials',   icon: 'ti-flame' },
+    { id: 'drinks',     label: 'Drinks',               icon: 'ti-cup' },
+    { id: 'dryfruits',  label: 'Dry Fruits',           icon: 'ti-seeding' },
+    { id: 'biscuits',   label: 'Biscuits',             icon: 'ti-cookie' },
+    { id: 'sweets',     label: 'Sweets',               icon: 'ti-candy' },
+    { id: 'utensils',   label: 'Utensils',             icon: 'ti-tools-kitchen-2' },
+    { id: 'other',      label: 'Other',                icon: 'ti-category' },
+  ];
+
+  function categoryMeta(id) {
+    return CATEGORIES.find(c => c.id === id) || CATEGORIES[CATEGORIES.length - 1];
+  }
+
+  const QUICK_ITEMS = [
+    { name: 'Rice',    category: 'food' },
+    { name: 'Dal',     category: 'food' },
+    { name: 'Oil',     category: 'cooking' },
+    { name: 'Sugar',   category: 'cooking' },
+    { name: 'Wheat',   category: 'food' },
+    { name: 'Salt',    category: 'cooking' },
+    { name: 'Flour',   category: 'food' },
+    { name: 'Lentils', category: 'food' },
+    { name: 'Tea',     category: 'drinks' },
+    { name: 'Ghee',    category: 'cooking' },
+  ];
+
   let rations = [];
 
   function load() {
     try { rations = JSON.parse(localStorage.getItem('rationTracker_v3') || '[]'); } catch(e) { rations = []; }
+    // backward compatibility for items saved before category/qty existed
+    rations.forEach(r => {
+      if (!r.category) r.category = 'other';
+      if (typeof r.qty === 'undefined') r.qty = '';
+    });
     if (!rations.length) {
       const today = new Date().toISOString().split('T')[0];
       rations = [
-        { id: uid(), date: today, name: 'Basmati Rice', taken: false },
-        { id: uid(), date: today, name: 'Toor Dal', taken: true },
+        { id: uid(), date: today, name: 'Basmati Rice', qty: '5 kg', category: 'food', taken: false },
+        { id: uid(), date: today, name: 'Toor Dal', qty: '2 kg', category: 'food', taken: true },
       ];
       save();
     }
@@ -594,21 +649,31 @@ initPin();
     document.getElementById('inDate').value = new Date().toISOString().split('T')[0];
   }
 
+  function focusNameInput() {
+    const el = document.getElementById('inName');
+    // small delay + refocus keeps the mobile keyboard open between entries
+    setTimeout(() => { el.focus(); }, 30);
+  }
+
   function addItem() {
     const date = document.getElementById('inDate').value;
     const name = document.getElementById('inName').value.trim();
+    const qty = document.getElementById('inQty').value.trim();
+    const category = document.getElementById('inCategory').value;
     const taken = document.getElementById('inStatus').value === 'true';
-    if (!date || !name) { showToast('Please fill in date and item name'); return; }
-    rations.push({ id: uid(), date, name, taken });
+    if (!date || !name) { showToast('Please fill in date and item name'); focusNameInput(); return; }
+    rations.push({ id: uid(), date, name, qty, category, taken });
     save(); render();
     document.getElementById('inName').value = '';
+    document.getElementById('inQty').value = '';
     showToast('"' + name + '" added');
+    focusNameInput();
   }
 
-  function quickAdd(name) {
+  function quickAdd(name, category) {
     const date = document.getElementById('inDate').value;
     if (!date) { showToast('Pick a date first'); return; }
-    rations.push({ id: uid(), date, name, taken: false });
+    rations.push({ id: uid(), date, name, qty: '', category: category || 'other', taken: false });
     save(); render();
     showToast(name + ' added');
   }
@@ -623,10 +688,10 @@ initPin();
     save(); render(); showToast('Item removed');
   }
 
-  function deleteDay(date) {
-    const n = rations.filter(x => x.date === date).length;
-    if (!confirm('Delete all ' + n + ' items for this day?')) return;
-    rations = rations.filter(x => x.date !== date);
+  function deleteCategoryGroup(catId) {
+    const n = rations.filter(x => (x.category || 'other') === catId).length;
+    if (!confirm('Delete all ' + n + ' items in this category?')) return;
+    rations = rations.filter(x => (x.category || 'other') !== catId);
     save(); render(); showToast(n + ' items removed');
   }
 
@@ -637,6 +702,7 @@ initPin();
 
   function clearFilter() {
     document.getElementById('filterDate').value = '';
+    document.getElementById('filterCategory').value = '';
     render();
   }
 
@@ -658,30 +724,45 @@ initPin();
 
   function render() {
     const fDate = document.getElementById('filterDate').value;
-    const list = fDate ? rations.filter(r => r.date === fDate) : rations;
+    const fCat = document.getElementById('filterCategory').value;
+    let list = rations;
+    if (fDate) list = list.filter(r => r.date === fDate);
+    if (fCat) list = list.filter(r => (r.category || 'other') === fCat);
     updateStats(list);
 
     const grouped = {};
-    list.forEach(r => { (grouped[r.date] = grouped[r.date] || []).push(r); });
-    const dates = Object.keys(grouped).sort().reverse();
+    list.forEach(r => {
+      const cat = r.category || 'other';
+      (grouped[cat] = grouped[cat] || []).push(r);
+    });
+    const catOrder = CATEGORIES.map(c => c.id).filter(id => grouped[id] && grouped[id].length);
 
     const el = document.getElementById('rationsList');
-    if (!dates.length) {
+    if (!catOrder.length) {
       el.innerHTML = '<div class="empty-state"><i class="ti ti-clipboard-list"></i><p>No rations found</p><small>Add your first item using the form above</small></div>';
       return;
     }
 
-    el.innerHTML = dates.map(date => {
-      const items = grouped[date];
+    el.innerHTML = catOrder.map(catId => {
+      const meta = categoryMeta(catId);
+      const items = grouped[catId];
       const taken = items.filter(r => r.taken).length;
       const pct = items.length ? Math.round(taken / items.length * 100) : 0;
 
-      const rows = [...items].sort((a, b) => a.taken - b.taken).map(r => `
+      const rows = [...items]
+        .sort((a, b) => a.taken - b.taken || a.date.localeCompare(b.date))
+        .map(r => `
         <div class="item-row">
           <button class="check-btn ${r.taken ? 'taken' : ''}" onclick="toggle('${r.id}')" aria-label="${r.taken ? 'Mark as remaining' : 'Mark as taken'}">
             ${r.taken ? '<i class="ti ti-check"></i>' : ''}
           </button>
-          <span class="item-name ${r.taken ? 'taken' : ''}">${esc(r.name)}</span>
+          <div class="item-main">
+            <span class="item-name ${r.taken ? 'taken' : ''}">${esc(r.name)}</span>
+            <div class="item-sub">
+              ${r.qty ? `<span class="item-qty">${esc(r.qty)}</span>` : ''}
+              <span class="item-date">${formatDate(r.date)}</span>
+            </div>
+          </div>
           <span class="item-badge ${r.taken ? 'taken' : 'remaining'}">${r.taken ? 'Taken' : 'Remaining'}</span>
           <button class="del-item-btn" onclick="deleteItem('${r.id}')" aria-label="Delete ${esc(r.name)}"><i class="ti ti-x"></i></button>
         </div>`).join('');
@@ -690,8 +771,9 @@ initPin();
         <div class="day-group">
           <div class="day-header" onclick="toggleGroup(this.parentElement)">
             <div class="day-left">
+              <div class="cat-icon"><i class="ti ${meta.icon}"></i></div>
               <div class="day-date-block">
-                <div class="day-date-text">${formatDate(date)}</div>
+                <div class="day-date-text">${meta.label}</div>
                 <div class="day-meta">${taken} of ${items.length} taken</div>
               </div>
               <div class="progress-wrap">
@@ -699,7 +781,7 @@ initPin();
               </div>
             </div>
             <div class="day-right">
-              <button class="del-day-btn" onclick="event.stopPropagation();deleteDay('${date}')" aria-label="Delete day"><i class="ti ti-trash"></i></button>
+              <button class="del-day-btn" onclick="event.stopPropagation();deleteCategoryGroup('${catId}')" aria-label="Delete category"><i class="ti ti-trash"></i></button>
               <i class="ti ti-chevron-down chevron"></i>
             </div>
           </div>
@@ -713,14 +795,20 @@ initPin();
   function buildText(formatted) {
     if (!rations.length) return 'No items in ration list.';
     const grouped = {};
-    rations.forEach(r => { (grouped[r.date] = grouped[r.date] || []).push(r); });
-    const dates = Object.keys(grouped).sort();
+    rations.forEach(r => {
+      const cat = r.category || 'other';
+      (grouped[cat] = grouped[cat] || []).push(r);
+    });
+    const catOrder = CATEGORIES.map(c => c.id).filter(id => grouped[id] && grouped[id].length);
     let out = formatted ? '📋 *MY RATION LIST*\n━━━━━━━━━━━━━━━━━\n\n' : 'MY RATION LIST:\n\n';
-    for (const d of dates) {
-      const items = grouped[d];
+    for (const catId of catOrder) {
+      const meta = categoryMeta(catId);
+      const items = grouped[catId];
       const taken = items.filter(r => r.taken).length;
-      out += (formatted ? '📅 ' : '') + formatDate(d) + ' — ' + taken + '/' + items.length + ' taken\n';
-      items.forEach(r => { out += '   ' + (r.taken ? '✅' : '❌') + ' ' + r.name + '\n'; });
+      out += (formatted ? '🏷️ ' : '') + meta.label + ' — ' + taken + '/' + items.length + ' taken\n';
+      items.forEach(r => {
+        out += '   ' + (r.taken ? '✅' : '❌') + ' ' + r.name + (r.qty ? ' (' + r.qty + ')' : '') + ' — ' + formatDate(r.date) + '\n';
+      });
       out += '\n';
     }
     if (formatted) {
@@ -759,10 +847,23 @@ initPin();
     t._tid = setTimeout(() => t.classList.remove('show'), dur);
   }
 
-  document.getElementById('inName').addEventListener('keydown', e => { if (e.key === 'Enter') addItem(); });
-  document.getElementById('quickPills').innerHTML = QUICK_ITEMS.map(i =>
-    `<button class="pill" onclick="quickAdd('${i}')">${i}</button>`).join('');
+  function initCategorySelects() {
+    const optsHtml = CATEGORIES.map(c => `<option value="${c.id}">${c.label}</option>`).join('');
+    document.getElementById('inCategory').innerHTML = optsHtml;
+    document.getElementById('filterCategory').innerHTML = '<option value="">All categories</option>' + optsHtml;
+  }
 
+  function initQuickPills() {
+    document.getElementById('quickPills').innerHTML = QUICK_ITEMS.map(q =>
+      `<button class="pill" onclick="quickAdd('${q.name}','${q.category}')">${q.name}</button>`).join('');
+  }
+
+  function handleEnterKey(e) { if (e.key === 'Enter') { e.preventDefault(); addItem(); } }
+  document.getElementById('inName').addEventListener('keydown', handleEnterKey);
+  document.getElementById('inQty').addEventListener('keydown', handleEnterKey);
+
+  initCategorySelects();
+  initQuickPills();
   setToday();
   load();
   render();
