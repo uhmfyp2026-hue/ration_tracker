@@ -213,7 +213,6 @@
     display: flex; align-items: center; justify-content: center;
     flex-shrink: 0; font-size: 16px;
   }
-  .day-date-block { }
   .day-date-text { font-size: 15px; font-weight: 600; color: var(--text); }
   .day-meta { font-size: 12px; color: var(--text2); margin-top: 2px; }
   .progress-wrap { width: 56px; height: 4px; background: var(--surface2); border-radius: 999px; overflow: hidden; }
@@ -249,13 +248,11 @@
   .check-btn i { font-size: 14px; color: white; }
 
   .item-main { flex: 1; min-width: 0; }
-  .item-name {
-    font-size: 14px; color: var(--text);
-    transition: color 0.15s;
-  }
+  .item-name { font-size: 14px; color: var(--text); transition: color 0.15s; }
   .item-name.taken { color: var(--text3); text-decoration: line-through; }
   .item-sub { display: flex; align-items: center; gap: 6px; margin-top: 2px; flex-wrap: wrap; }
   .item-qty { font-size: 11px; color: var(--text2); background: var(--surface2); padding: 1px 7px; border-radius: 999px; }
+  .item-price { font-size: 11px; color: var(--green); background: var(--green-soft); padding: 1px 7px; border-radius: 999px; font-weight: 500; }
   .item-date { font-size: 11px; color: var(--text3); }
 
   .item-badge {
@@ -265,13 +262,14 @@
   .item-badge.taken { background: var(--green-soft); color: var(--green); }
   .item-badge.remaining { background: var(--amber-soft); color: var(--amber); }
 
-  .del-item-btn {
+  .edit-item-btn, .del-item-btn {
     background: none; border: none; cursor: pointer;
     font-size: 15px; color: var(--text3);
     padding: 5px; border-radius: var(--radius-sm);
     display: flex; align-items: center;
     transition: all 0.15s;
   }
+  .edit-item-btn:hover { background: var(--accent-soft); color: var(--accent); }
   .del-item-btn:hover { background: var(--red-soft); color: var(--red); }
 
   /* ---- EMPTY ---- */
@@ -286,10 +284,58 @@
   .empty-state p { font-size: 15px; color: var(--text2); }
   .empty-state small { font-size: 13px; color: var(--text3); margin-top: 4px; display: block; }
 
-  /* ---- SHARE BAR ---- */
-  .share-bar {
-    display: flex; gap: 8px; margin-top: 20px; flex-wrap: wrap;
+  /* ---- PRICE LIST ---- */
+  .price-section { margin-top: 28px; }
+  .price-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    overflow: hidden;
   }
+  .price-head {
+    display: flex; align-items: center; gap: 8px;
+    padding: 14px 16px; border-bottom: 1px solid var(--border);
+  }
+  .price-head .cat-icon { width: 34px; height: 34px; }
+  .price-head-title { font-size: 15px; font-weight: 600; flex: 1; }
+  .price-head-sub { font-size: 12px; color: var(--text2); font-weight: 400; }
+  .price-search { padding: 10px 12px 4px; }
+  .price-search input {
+    width: 100%; font-size: 13px; padding: 8px 10px;
+    border: 1.5px solid var(--border-strong); border-radius: var(--radius-sm);
+    background: var(--surface); color: var(--text); outline: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .price-search input:focus { border-color: var(--accent); }
+  .price-list { padding: 6px 10px 10px; }
+  .price-row { border-radius: var(--radius-sm); }
+  .price-row-top {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 8px; cursor: pointer; border-radius: var(--radius-sm);
+  }
+  .price-row-top:hover { background: var(--surface2); }
+  .price-name { font-size: 14px; font-weight: 500; }
+  .price-meta { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .price-now { font-size: 15px; font-weight: 600; color: var(--text); white-space: nowrap; }
+  .trend { font-size: 11px; font-weight: 500; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+  .trend.up { background: var(--red-soft); color: var(--red); }
+  .trend.down { background: var(--green-soft); color: var(--green); }
+  .trend.same { background: var(--surface2); color: var(--text2); }
+  .price-history { display: none; padding: 0 8px 10px 8px; }
+  .price-row.open .price-history { display: block; }
+  .price-row.open .chevron { transform: rotate(180deg); }
+  .hist-line {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: var(--text2); padding: 5px 10px;
+    border-left: 2px solid var(--accent-mid); margin-left: 4px;
+  }
+  .hist-line b { color: var(--text); font-weight: 600; }
+  .hist-del { background: none; border: none; cursor: pointer; color: var(--text3); font-size: 13px; padding: 2px 4px; border-radius: 6px; }
+  .hist-del:hover { color: var(--red); background: var(--red-soft); }
+
+  /* ---- SHARE BAR ---- */
+  .share-bar { display: flex; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
   .share-btn {
     flex: 1; min-width: 120px;
     border: 1.5px solid var(--border-strong);
@@ -315,6 +361,27 @@
   }
   .clear-all-btn:hover { background: var(--red-soft); border-color: var(--red); color: var(--red); }
 
+  /* ---- EDIT MODAL ---- */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+    z-index: 1000; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-box {
+    background: var(--surface); border-radius: var(--radius-lg); padding: 22px;
+    max-width: 380px; width: 100%; box-shadow: var(--shadow-lg);
+    max-height: 90vh; overflow-y: auto;
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .modal-head span { font-size: 15px; font-weight: 600; }
+  .modal-head button { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--text2); }
+  .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
+  .modal-actions button {
+    flex: 1; padding: 11px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 500;
+    font-family: 'DM Sans', sans-serif; cursor: pointer;
+  }
+  .btn-save { background: var(--accent); color: white; border: none; }
+  .btn-cancel { background: var(--surface); color: var(--text2); border: 1.5px solid var(--border-strong); }
+
   /* ---- TOAST ---- */
   .toast {
     position: fixed; bottom: 24px; left: 50%;
@@ -325,62 +392,46 @@
     display: flex; align-items: center; gap: 8px;
     opacity: 0; pointer-events: none;
     transition: opacity 0.2s, transform 0.2s;
-    z-index: 999; white-space: nowrap;
+    z-index: 2000; white-space: nowrap;
     box-shadow: 0 4px 20px rgba(0,0,0,0.2);
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   .toast i { font-size: 15px; color: #97C459; }
+
+  /* ---- PIN ---- */
   .pin-overlay {
-  position: fixed; inset: 0; background: var(--accent);
-  z-index: 9999; display: flex; align-items: center; justify-content: center;
-  padding: 20px;
-}
-.pin-box {
-  background: white; border-radius: var(--radius-lg);
-  padding: 32px 24px; width: 100%; max-width: 320px; text-align: center;
-}
-.pin-box h2 {
-  font-family: 'DM Serif Display', serif; font-size: 22px;
-  color: var(--text); margin-bottom: 6px; font-weight: 400;
-}
-.pin-box p { font-size: 13px; color: var(--text2); margin-bottom: 24px; }
-.pin-dots {
-  display: flex; justify-content: center; gap: 12px; margin-bottom: 24px;
-}
-.pin-dot {
-  width: 14px; height: 14px; border-radius: 50%;
-  border: 2px solid var(--border-strong); background: white;
-  transition: all 0.15s;
-}
-.pin-dot.filled { background: var(--accent); border-color: var(--accent); }
-.pin-grid {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
-  margin-bottom: 16px;
-}
-.pin-key {
-  padding: 16px; border: 1.5px solid var(--border-strong);
-  border-radius: var(--radius-md); background: white;
-  font-size: 20px; font-weight: 500; color: var(--text);
-  cursor: pointer; transition: all 0.1s;
-  font-family: 'DM Sans', sans-serif;
-}
-.pin-key:hover { background: var(--accent-soft); border-color: var(--accent-mid); }
-.pin-key:active { transform: scale(0.94); background: var(--accent-mid); }
-.pin-error {
-  font-size: 13px; color: var(--red); margin-bottom: 10px;
-  min-height: 20px; font-weight: 500;
-}
-.pin-link {
-  font-size: 12px; color: var(--text3); cursor: pointer;
-  text-decoration: underline; background: none; border: none;
-  font-family: 'DM Sans', sans-serif;
-}
-.pin-link:hover { color: var(--accent); }
+    position: fixed; inset: 0; background: var(--accent);
+    z-index: 9999; display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .pin-box {
+    background: white; border-radius: var(--radius-lg);
+    padding: 32px 24px; width: 100%; max-width: 320px; text-align: center;
+    transition: transform 0.08s;
+  }
+  .pin-box h2 { font-family: 'DM Serif Display', serif; font-size: 22px; color: var(--text); margin-bottom: 6px; font-weight: 400; }
+  .pin-box p { font-size: 13px; color: var(--text2); margin-bottom: 24px; }
+  .pin-dots { display: flex; justify-content: center; gap: 12px; margin-bottom: 24px; }
+  .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--border-strong); background: white; transition: all 0.15s; }
+  .pin-dot.filled { background: var(--accent); border-color: var(--accent); }
+  .pin-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+  .pin-key {
+    padding: 16px; border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-md); background: white;
+    font-size: 20px; font-weight: 500; color: var(--text);
+    cursor: pointer; transition: all 0.1s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .pin-key:hover { background: var(--accent-soft); border-color: var(--accent-mid); }
+  .pin-key:active { transform: scale(0.94); background: var(--accent-mid); }
+  .pin-error { font-size: 13px; color: var(--red); margin-bottom: 10px; min-height: 20px; font-weight: 500; }
+  .pin-link { font-size: 12px; color: var(--text3); cursor: pointer; text-decoration: underline; background: none; border: none; font-family: 'DM Sans', sans-serif; }
+  .pin-link:hover { color: var(--accent); }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
-    <div class="pin-overlay" id="pinOverlay">
+<div class="pin-overlay" id="pinOverlay">
   <div class="pin-box">
     <i class="ti ti-lock" style="font-size:32px;color:var(--accent);margin-bottom:12px;display:block;"></i>
     <h2>Ration Tracker</h2>
@@ -466,6 +517,13 @@
         <select id="inCategory" title="Select category"></select>
       </div>
     </div>
+    <div class="row2">
+      <div class="field">
+        <label for="inPrice">Price (Rs) — added to price list when Taken</label>
+        <input type="number" id="inPrice" inputmode="decimal" min="0" step="any" placeholder="e.g. 450">
+      </div>
+      <div></div>
+    </div>
     <div class="name-row">
       <div class="field">
         <label>Item name</label>
@@ -480,25 +538,65 @@
     <div class="pills" id="quickPills"></div>
   </div>
 
-<div class="filter-section">
-  <div class="section-label">Filter</div>
-  <div class="filter-wrap">
-    <input type="date" id="filterDate" class="filter-input" oninput="render()">
-    <select id="filterCategory" class="filter-input" onchange="render()"></select>
-    <button type="button" class="clear-filter-btn" onclick="clearFilter()" title="Clear filters"><i class="ti ti-x" style="font-size:15px"></i></button>
+  <div class="filter-section">
+    <div class="section-label">Filter</div>
+    <div class="filter-wrap">
+      <input type="date" id="filterDate" class="filter-input" oninput="render()">
+      <select id="filterCategory" class="filter-input" onchange="render()"></select>
+      <button type="button" class="clear-filter-btn" onclick="clearFilter()" title="Clear filters"><i class="ti ti-x" style="font-size:15px"></i></button>
+    </div>
   </div>
-</div>
-<div class="list-head">
-  <div class="section-label">Your list</div>
-</div>
+  <div class="list-head">
+    <div class="section-label">Your list</div>
+  </div>
 
   <div class="rations-list" id="rationsList"></div>
 
+  <!-- PRICE LIST -->
+  <div class="price-section">
+    <div class="list-head"><div class="section-label">Price list</div></div>
+    <div class="price-card">
+      <div class="price-head">
+        <div class="cat-icon"><i class="ti ti-coin"></i></div>
+        <div class="price-head-title">Latest prices <div class="price-head-sub" id="priceCount">0 items</div></div>
+      </div>
+      <div class="price-search"><input type="text" id="priceSearch" placeholder="Search price list…" oninput="renderPrices()"></div>
+      <div class="price-list" id="priceList"></div>
+    </div>
+  </div>
+
   <div class="share-bar">
-  <button class="share-btn" onclick="copyList()"><i class="ti ti-copy"></i> Copy list</button>
-  <button class="share-btn" onclick="shareList()"><i class="ti ti-share"></i> Share</button>
-  <button class="share-btn" onclick="openShareModal()"><i class="ti ti-qrcode"></i> QR Code</button>
-  <button class="clear-all-btn" onclick="clearAll()" title="Delete all data"><i class="ti ti-trash"></i> Clear all</button>
+    <button class="share-btn" onclick="copyList()"><i class="ti ti-copy"></i> Copy list</button>
+    <button class="share-btn" onclick="shareList()"><i class="ti ti-share"></i> Share</button>
+    <button class="share-btn" onclick="openShareModal()"><i class="ti ti-qrcode"></i> QR Code</button>
+    <button class="clear-all-btn" onclick="clearAll()" title="Delete all data"><i class="ti ti-trash"></i> Clear all</button>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal-box">
+    <div class="modal-head"><span>Edit item</span><button onclick="closeEdit()">&times;</button></div>
+    <div class="row2">
+      <div class="field"><label for="edDate">Date</label><input type="date" id="edDate"></div>
+      <div class="field"><label for="edStatus">Status</label>
+        <select id="edStatus"><option value="false">Remaining</option><option value="true">Taken</option></select>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field"><label for="edQty">Quantity</label><input type="text" id="edQty" placeholder="e.g. 2 kg"></div>
+      <div class="field"><label for="edCategory">Category</label><select id="edCategory"></select></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label for="edPrice">Price (Rs)</label><input type="number" id="edPrice" inputmode="decimal" min="0" step="any" placeholder="e.g. 450"></div>
+      <div></div>
+    </div>
+    <div class="field"><label for="edName">Item name</label><input type="text" id="edName"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeEdit()">Cancel</button>
+      <button class="btn-save" onclick="saveEdit()">Save changes</button>
+    </div>
+  </div>
 </div>
 
 <!-- QR Modal -->
@@ -520,152 +618,212 @@
 <div class="toast" id="toast"><i class="ti ti-check"></i> <span id="toastMsg"></span></div>
 
 <script>
-    const DEFAULT_PIN = '1122';
-let pinEntry = '';
+  /* ---------- PIN ---------- */
+  const DEFAULT_PIN = '1122';
+  let pinEntry = '';
 
-function pinPress(num) {
-  if (pinEntry.length >= 4) return;
-  pinEntry += num;
-  updatePinDots();
-  if (pinEntry.length === 4) checkPin();
-}
-
-function pinBack() {
-  pinEntry = pinEntry.slice(0, -1);
-  updatePinDots();
-  document.getElementById('pinError').textContent = '';
-}
-
-function pinClear() {
-  pinEntry = '';
-  updatePinDots();
-  document.getElementById('pinError').textContent = '';
-}
-
-function updatePinDots() {
-  for (let i = 0; i < 4; i++) {
-    document.getElementById('d' + i).classList.toggle('filled', i < pinEntry.length);
-  }
-}
-
-function checkPin() {
-  const saved = localStorage.getItem('rt_pin') || DEFAULT_PIN;
-  if (pinEntry === saved) {
-    document.getElementById('pinOverlay').style.display = 'none';
-    sessionStorage.setItem('rt_unlocked', '1');
-  } else {
-    document.getElementById('pinError').textContent = 'Incorrect PIN, try again';
-    pinEntry = '';
+  function pinPress(num) {
+    if (pinEntry.length >= 4) return;
+    pinEntry += num;
     updatePinDots();
-    const box = document.querySelector('.pin-box');
-    box.style.transform = 'translateX(-8px)';
-    setTimeout(() => { box.style.transform = 'translateX(8px)'; }, 80);
-    setTimeout(() => { box.style.transform = 'translateX(0)'; }, 160);
+    if (pinEntry.length === 4) checkPin();
   }
-}
-
-function resetPin() {
-  const current = prompt('Enter current PIN to reset (default is 1122):');
-  const saved = localStorage.getItem('rt_pin') || DEFAULT_PIN;
-  if (current !== saved) { alert('Wrong PIN'); return; }
-  const newPin = prompt('Enter new 4-digit PIN:');
-  if (!newPin || newPin.length !== 4 || isNaN(newPin)) {
-    alert('PIN must be exactly 4 digits'); return;
+  function pinBack() { pinEntry = pinEntry.slice(0, -1); updatePinDots(); document.getElementById('pinError').textContent = ''; }
+  function pinClear() { pinEntry = ''; updatePinDots(); document.getElementById('pinError').textContent = ''; }
+  function updatePinDots() {
+    for (let i = 0; i < 4; i++) document.getElementById('d' + i).classList.toggle('filled', i < pinEntry.length);
   }
-  localStorage.setItem('rt_pin', newPin);
-  alert('PIN changed successfully!');
-}
-
-function initPin() {
-  const isSetUp = localStorage.getItem('rt_pin');
-  if (!isSetUp) {
-    localStorage.setItem('rt_pin', DEFAULT_PIN);
-    document.getElementById('pinSubtitle').textContent = 'Default PIN is 1122 — change it after login';
+  function checkPin() {
+    const saved = localStorage.getItem('rt_pin') || DEFAULT_PIN;
+    if (pinEntry === saved) {
+      document.getElementById('pinOverlay').style.display = 'none';
+      sessionStorage.setItem('rt_unlocked', '1');
+    } else {
+      document.getElementById('pinError').textContent = 'Incorrect PIN, try again';
+      pinEntry = '';
+      updatePinDots();
+      const box = document.querySelector('.pin-box');
+      box.style.transform = 'translateX(-8px)';
+      setTimeout(() => { box.style.transform = 'translateX(8px)'; }, 80);
+      setTimeout(() => { box.style.transform = 'translateX(0)'; }, 160);
+    }
   }
-  if (sessionStorage.getItem('rt_unlocked') === '1') {
-    document.getElementById('pinOverlay').style.display = 'none';
+  function resetPin() {
+    const current = prompt('Enter current PIN to reset (default is 1122):');
+    const saved = localStorage.getItem('rt_pin') || DEFAULT_PIN;
+    if (current !== saved) { alert('Wrong PIN'); return; }
+    const newPin = prompt('Enter new 4-digit PIN:');
+    if (!newPin || newPin.length !== 4 || isNaN(newPin)) { alert('PIN must be exactly 4 digits'); return; }
+    localStorage.setItem('rt_pin', newPin);
+    alert('PIN changed successfully!');
   }
-}
+  function initPin() {
+    if (!localStorage.getItem('rt_pin')) {
+      localStorage.setItem('rt_pin', DEFAULT_PIN);
+      document.getElementById('pinSubtitle').textContent = 'Default PIN is 1122 — change it after login';
+    }
+    if (sessionStorage.getItem('rt_unlocked') === '1') document.getElementById('pinOverlay').style.display = 'none';
+  }
+  initPin();
 
-initPin();
-
-  // ---- CATEGORIES ----
+  /* ---------- CATEGORIES ---------- */
   const CATEGORIES = [
     { id: 'food',       label: 'Food',                icon: 'ti-apple' },
-    { id: 'cooking',    label: 'Cooking Essentials',   icon: 'ti-flame' },
-    { id: 'drinks',     label: 'Drinks',               icon: 'ti-cup' },
-    { id: 'dryfruits',  label: 'Dry Fruits',           icon: 'ti-seeding' },
-    { id: 'biscuits',   label: 'Biscuits',             icon: 'ti-cookie' },
-    { id: 'sweets',     label: 'Sweets',               icon: 'ti-candy' },
-    { id: 'utensils',   label: 'Utensils',             icon: 'ti-tools-kitchen-2' },
-    { id: 'other',      label: 'Other',                icon: 'ti-category' },
+    { id: 'cooking',    label: 'Cooking Essentials',  icon: 'ti-flame' },
+    { id: 'drinks',     label: 'Drinks',              icon: 'ti-cup' },
+    { id: 'dryfruits',  label: 'Dry Fruits',          icon: 'ti-seeding' },
+    { id: 'biscuits',   label: 'Biscuits',            icon: 'ti-cookie' },
+    { id: 'sweets',     label: 'Sweets',              icon: 'ti-candy' },
+    { id: 'utensils',   label: 'Utensils',            icon: 'ti-tools-kitchen-2' },
+    { id: 'other',      label: 'Other',               icon: 'ti-category' },
   ];
-
-  function categoryMeta(id) {
-    return CATEGORIES.find(c => c.id === id) || CATEGORIES[CATEGORIES.length - 1];
-  }
+  function categoryMeta(id) { return CATEGORIES.find(c => c.id === id) || CATEGORIES[CATEGORIES.length - 1]; }
 
   const QUICK_ITEMS = [
-    { name: 'Rice',    category: 'food' },
-    { name: 'Dal',     category: 'food' },
-    { name: 'Oil',     category: 'cooking' },
-    { name: 'Sugar',   category: 'cooking' },
-    { name: 'Wheat',   category: 'food' },
-    { name: 'Salt',    category: 'cooking' },
-    { name: 'Flour',   category: 'food' },
-    { name: 'Lentils', category: 'food' },
-    { name: 'Tea',     category: 'drinks' },
-    { name: 'Ghee',    category: 'cooking' },
+    { name: 'Rice', category: 'food' }, { name: 'Dal', category: 'food' },
+    { name: 'Oil', category: 'cooking' }, { name: 'Sugar', category: 'cooking' },
+    { name: 'Wheat', category: 'food' }, { name: 'Salt', category: 'cooking' },
+    { name: 'Flour', category: 'food' }, { name: 'Lentils', category: 'food' },
+    { name: 'Tea', category: 'drinks' }, { name: 'Ghee', category: 'cooking' },
   ];
 
+  /* ---------- DATA ---------- */
   let rations = [];
+  let prices = {};   // key (lowercase name) -> { name, history: [{ id, price, date, qty }] }
+  let editingId = null;
 
   function load() {
     try { rations = JSON.parse(localStorage.getItem('rationTracker_v3') || '[]'); } catch(e) { rations = []; }
-    // backward compatibility for items saved before category/qty existed
     rations.forEach(r => {
       if (!r.category) r.category = 'other';
       if (typeof r.qty === 'undefined') r.qty = '';
+      if (typeof r.price === 'undefined') r.price = '';
     });
-    if (!rations.length) {
+    try { prices = JSON.parse(localStorage.getItem('rationPrices_v1') || '{}'); } catch(e) { prices = {}; }
+    if (!rations.length && !localStorage.getItem('rationTracker_v3')) {
       const today = new Date().toISOString().split('T')[0];
       rations = [
-        { id: uid(), date: today, name: 'Basmati Rice', qty: '5 kg', category: 'food', taken: false },
-        { id: uid(), date: today, name: 'Toor Dal', qty: '2 kg', category: 'food', taken: true },
+        { id: uid(), date: today, name: 'Basmati Rice', qty: '5 kg', category: 'food', price: '', taken: false },
+        { id: uid(), date: today, name: 'Toor Dal', qty: '2 kg', category: 'food', price: '', taken: true },
       ];
       save();
     }
   }
+  function save() { localStorage.setItem('rationTracker_v3', JSON.stringify(rations)); }
+  function savePrices() { localStorage.setItem('rationPrices_v1', JSON.stringify(prices)); }
+  function uid() { return Date.now() + '-' + Math.random().toString(36).substr(2, 6); }
+  function setToday() { document.getElementById('inDate').value = new Date().toISOString().split('T')[0]; }
+  function focusNameInput() { const el = document.getElementById('inName'); setTimeout(() => { el.focus(); }, 30); }
 
-  function save() {
-    localStorage.setItem('rationTracker_v3', JSON.stringify(rations));
+  function parsePrice(v) {
+    const n = parseFloat(v);
+    return (isNaN(n) || n < 0) ? '' : n;
+  }
+  function money(n) { return 'Rs ' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+
+  /* ---------- PRICE LIST LOGIC ---------- */
+  // Adds or updates the price entry for this item (one entry per item id), so editing never duplicates.
+  function recordPrice(item) {
+    if (!item.taken || item.price === '' || item.price === null) return;
+    const key = item.name.trim().toLowerCase();
+    if (!prices[key]) prices[key] = { name: item.name.trim(), history: [] };
+    const entry = prices[key];
+    entry.name = item.name.trim();
+    const existing = entry.history.find(h => h.id === item.id);
+    if (existing) { existing.price = item.price; existing.date = item.date; existing.qty = item.qty || ''; }
+    else entry.history.push({ id: item.id, price: item.price, date: item.date, qty: item.qty || '' });
+    savePrices();
+  }
+  // Remove this item's entry (used when the item is renamed, so the old name's list stays accurate)
+  function unrecordPrice(itemId, oldName) {
+    const key = oldName.trim().toLowerCase();
+    const entry = prices[key];
+    if (!entry) return;
+    entry.history = entry.history.filter(h => h.id !== itemId);
+    if (!entry.history.length) delete prices[key];
+    savePrices();
+  }
+  function sortedHistory(entry) {
+    return entry.history.map((h, i) => ({ ...h, _i: i }))
+      .sort((a, b) => a.date.localeCompare(b.date) || a._i - b._i);
   }
 
-  function uid() {
-    return Date.now() + '-' + Math.random().toString(36).substr(2, 6);
+  let priceKeys = [];
+  let openPrices = new Set();
+
+  function renderPrices() {
+    const q = document.getElementById('priceSearch').value.trim().toLowerCase();
+    priceKeys = Object.keys(prices).filter(k => prices[k].history.length && (!q || k.includes(q)))
+      .sort((a, b) => a.localeCompare(b));
+    document.getElementById('priceCount').textContent = Object.keys(prices).length + ' item' + (Object.keys(prices).length !== 1 ? 's' : '') + ' priced';
+    const el = document.getElementById('priceList');
+    if (!priceKeys.length) {
+      el.innerHTML = '<div class="empty-state" style="box-shadow:none;border:none;padding:28px 10px"><i class="ti ti-coin"></i><p>No prices yet</p><small>Mark an item as Taken with a price and it appears here</small></div>';
+      return;
+    }
+    el.innerHTML = priceKeys.map((k, idx) => {
+      const entry = prices[k];
+      const h = sortedHistory(entry);
+      const last = h[h.length - 1];
+      const prev = h.length > 1 ? h[h.length - 2] : null;
+      let trend = '';
+      if (prev) {
+        const diff = last.price - prev.price;
+        if (diff > 0) trend = `<span class="trend up">▲ ${money(diff)}</span>`;
+        else if (diff < 0) trend = `<span class="trend down">▼ ${money(Math.abs(diff))}</span>`;
+        else trend = `<span class="trend same">no change</span>`;
+      }
+      const hist = [...h].reverse().map(x => `
+        <div class="hist-line">
+          <span>${formatDate(x.date)}${x.qty ? ' · ' + esc(x.qty) : ''}</span>
+          <span><b>${money(x.price)}</b>
+          <button class="hist-del" onclick="deletePriceEntry(${idx}, '${x.id}')" aria-label="Remove price entry"><i class="ti ti-x"></i></button></span>
+        </div>`).join('');
+      return `
+        <div class="price-row ${openPrices.has(k) ? 'open' : ''}">
+          <div class="price-row-top" onclick="togglePrice(${idx})">
+            <div class="item-main">
+              <div class="price-name">${esc(entry.name)}</div>
+              <div class="price-meta">Updated ${formatDate(last.date)} · ${h.length} price${h.length !== 1 ? 's' : ''} recorded</div>
+            </div>
+            ${trend}
+            <div class="price-now">${money(last.price)}</div>
+            <i class="ti ti-chevron-down chevron"></i>
+          </div>
+          <div class="price-history">${hist}</div>
+        </div>`;
+    }).join('');
+  }
+  function togglePrice(idx) {
+    const k = priceKeys[idx];
+    if (openPrices.has(k)) openPrices.delete(k); else openPrices.add(k);
+    renderPrices();
+  }
+  function deletePriceEntry(idx, id) {
+    const k = priceKeys[idx];
+    if (!k || !prices[k]) return;
+    if (!confirm('Remove this price from the price list?')) return;
+    prices[k].history = prices[k].history.filter(h => h.id !== id);
+    if (!prices[k].history.length) delete prices[k];
+    savePrices(); renderPrices(); showToast('Price removed');
   }
 
-  function setToday() {
-    document.getElementById('inDate').value = new Date().toISOString().split('T')[0];
-  }
-
-  function focusNameInput() {
-    const el = document.getElementById('inName');
-    // small delay + refocus keeps the mobile keyboard open between entries
-    setTimeout(() => { el.focus(); }, 30);
-  }
-
+  /* ---------- ITEM ACTIONS ---------- */
   function addItem() {
     const date = document.getElementById('inDate').value;
     const name = document.getElementById('inName').value.trim();
     const qty = document.getElementById('inQty').value.trim();
     const category = document.getElementById('inCategory').value;
     const taken = document.getElementById('inStatus').value === 'true';
+    const price = parsePrice(document.getElementById('inPrice').value);
     if (!date || !name) { showToast('Please fill in date and item name'); focusNameInput(); return; }
-    rations.push({ id: uid(), date, name, qty, category, taken });
+    const item = { id: uid(), date, name, qty, category, price, taken };
+    rations.push(item);
+    recordPrice(item);
     save(); render();
     document.getElementById('inName').value = '';
     document.getElementById('inQty').value = '';
+    document.getElementById('inPrice').value = '';
     showToast('"' + name + '" added');
     focusNameInput();
   }
@@ -673,14 +831,27 @@ initPin();
   function quickAdd(name, category) {
     const date = document.getElementById('inDate').value;
     if (!date) { showToast('Pick a date first'); return; }
-    rations.push({ id: uid(), date, name, qty: '', category: category || 'other', taken: false });
+    rations.push({ id: uid(), date, name, qty: '', category: category || 'other', price: '', taken: false });
     save(); render();
     showToast(name + ' added');
   }
 
   function toggle(id) {
     const r = rations.find(x => x.id === id);
-    if (r) { r.taken = !r.taken; save(); render(); }
+    if (!r) return;
+    r.taken = !r.taken;
+    if (r.taken) {
+      if (r.price === '' || r.price === null || typeof r.price === 'undefined') {
+        const p = prompt('Price of "' + r.name + '" (Rs)? Leave empty to skip:');
+        const parsed = p === null ? '' : parsePrice(p);
+        r.price = parsed;
+      }
+      recordPrice(r);
+    } else {
+      // un-taking removes this purchase from the price list
+      unrecordPrice(r.id, r.name);
+    }
+    save(); render();
   }
 
   function deleteItem(id) {
@@ -696,7 +867,7 @@ initPin();
   }
 
   function clearAll() {
-    if (!confirm('Delete ALL rations? This cannot be undone.')) return;
+    if (!confirm('Delete ALL rations? (Your price list is kept.) This cannot be undone.')) return;
     rations = []; save(); render(); showToast('All data cleared');
   }
 
@@ -706,6 +877,40 @@ initPin();
     render();
   }
 
+  /* ---------- EDIT ---------- */
+  function openEdit(id) {
+    const r = rations.find(x => x.id === id);
+    if (!r) return;
+    editingId = id;
+    document.getElementById('edDate').value = r.date;
+    document.getElementById('edName').value = r.name;
+    document.getElementById('edQty').value = r.qty || '';
+    document.getElementById('edCategory').value = r.category || 'other';
+    document.getElementById('edStatus').value = r.taken ? 'true' : 'false';
+    document.getElementById('edPrice').value = r.price === '' || r.price === null ? '' : r.price;
+    document.getElementById('editModal').style.display = 'flex';
+  }
+  function closeEdit() { document.getElementById('editModal').style.display = 'none'; editingId = null; }
+  function saveEdit() {
+    const r = rations.find(x => x.id === editingId);
+    if (!r) return closeEdit();
+    const date = document.getElementById('edDate').value;
+    const name = document.getElementById('edName').value.trim();
+    if (!date || !name) { showToast('Date and item name are required'); return; }
+    const oldName = r.name;
+    r.date = date;
+    r.name = name;
+    r.qty = document.getElementById('edQty').value.trim();
+    r.category = document.getElementById('edCategory').value;
+    r.taken = document.getElementById('edStatus').value === 'true';
+    r.price = parsePrice(document.getElementById('edPrice').value);
+    unrecordPrice(r.id, oldName);   // clear old entry (handles renames / un-taking)
+    recordPrice(r);                 // re-add with the latest price (only if Taken + price)
+    save(); render(); closeEdit();
+    showToast('"' + name + '" updated');
+  }
+
+  /* ---------- RENDER ---------- */
   function updateStats(list) {
     const taken = list.filter(r => r.taken).length;
     document.getElementById('statTotal').textContent = list.length;
@@ -713,14 +918,10 @@ initPin();
     document.getElementById('statRem').textContent = list.length - taken;
     document.getElementById('storageLabel').textContent = rations.length + ' item' + (rations.length !== 1 ? 's' : '') + ' tracked';
   }
-
   function formatDate(d) {
     return new Date(d + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   }
-
-  function esc(s) {
-    const d = document.createElement('div'); d.textContent = s; return d.innerHTML;
-  }
+  function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
 
   function render() {
     const fDate = document.getElementById('filterDate').value;
@@ -729,12 +930,10 @@ initPin();
     if (fDate) list = list.filter(r => r.date === fDate);
     if (fCat) list = list.filter(r => (r.category || 'other') === fCat);
     updateStats(list);
+    renderPrices();
 
     const grouped = {};
-    list.forEach(r => {
-      const cat = r.category || 'other';
-      (grouped[cat] = grouped[cat] || []).push(r);
-    });
+    list.forEach(r => { const cat = r.category || 'other'; (grouped[cat] = grouped[cat] || []).push(r); });
     const catOrder = CATEGORIES.map(c => c.id).filter(id => grouped[id] && grouped[id].length);
 
     const el = document.getElementById('rationsList');
@@ -760,10 +959,12 @@ initPin();
             <span class="item-name ${r.taken ? 'taken' : ''}">${esc(r.name)}</span>
             <div class="item-sub">
               ${r.qty ? `<span class="item-qty">${esc(r.qty)}</span>` : ''}
+              ${r.price !== '' && r.price !== null && typeof r.price !== 'undefined' ? `<span class="item-price">${money(r.price)}</span>` : ''}
               <span class="item-date">${formatDate(r.date)}</span>
             </div>
           </div>
           <span class="item-badge ${r.taken ? 'taken' : 'remaining'}">${r.taken ? 'Taken' : 'Remaining'}</span>
+          <button class="edit-item-btn" onclick="openEdit('${r.id}')" aria-label="Edit ${esc(r.name)}"><i class="ti ti-pencil"></i></button>
           <button class="del-item-btn" onclick="deleteItem('${r.id}')" aria-label="Delete ${esc(r.name)}"><i class="ti ti-x"></i></button>
         </div>`).join('');
 
@@ -776,9 +977,7 @@ initPin();
                 <div class="day-date-text">${meta.label}</div>
                 <div class="day-meta">${taken} of ${items.length} taken</div>
               </div>
-              <div class="progress-wrap">
-                <div class="progress-bar" style="width:${pct}%"></div>
-              </div>
+              <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
             </div>
             <div class="day-right">
               <button class="del-day-btn" onclick="event.stopPropagation();deleteCategoryGroup('${catId}')" aria-label="Delete category"><i class="ti ti-trash"></i></button>
@@ -792,13 +991,11 @@ initPin();
 
   function toggleGroup(el) { el.classList.toggle('collapsed'); }
 
+  /* ---------- SHARE ---------- */
   function buildText(formatted) {
     if (!rations.length) return 'No items in ration list.';
     const grouped = {};
-    rations.forEach(r => {
-      const cat = r.category || 'other';
-      (grouped[cat] = grouped[cat] || []).push(r);
-    });
+    rations.forEach(r => { const cat = r.category || 'other'; (grouped[cat] = grouped[cat] || []).push(r); });
     const catOrder = CATEGORIES.map(c => c.id).filter(id => grouped[id] && grouped[id].length);
     let out = formatted ? '📋 *MY RATION LIST*\n━━━━━━━━━━━━━━━━━\n\n' : 'MY RATION LIST:\n\n';
     for (const catId of catOrder) {
@@ -807,7 +1004,9 @@ initPin();
       const taken = items.filter(r => r.taken).length;
       out += (formatted ? '🏷️ ' : '') + meta.label + ' — ' + taken + '/' + items.length + ' taken\n';
       items.forEach(r => {
-        out += '   ' + (r.taken ? '✅' : '❌') + ' ' + r.name + (r.qty ? ' (' + r.qty + ')' : '') + ' — ' + formatDate(r.date) + '\n';
+        const hasPrice = r.price !== '' && r.price !== null && typeof r.price !== 'undefined';
+        out += '   ' + (r.taken ? '✅' : '❌') + ' ' + r.name + (r.qty ? ' (' + r.qty + ')' : '') +
+               (hasPrice ? ' — ' + money(r.price) : '') + ' — ' + formatDate(r.date) + '\n';
       });
       out += '\n';
     }
@@ -820,9 +1019,8 @@ initPin();
 
   async function copyList() {
     const text = buildText(false);
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch(e) {
+    try { await navigator.clipboard.writeText(text); }
+    catch(e) {
       const ta = document.createElement('textarea');
       ta.value = text; document.body.appendChild(ta); ta.select();
       document.execCommand('copy'); document.body.removeChild(ta);
@@ -850,6 +1048,7 @@ initPin();
   function initCategorySelects() {
     const optsHtml = CATEGORIES.map(c => `<option value="${c.id}">${c.label}</option>`).join('');
     document.getElementById('inCategory').innerHTML = optsHtml;
+    document.getElementById('edCategory').innerHTML = optsHtml;
     document.getElementById('filterCategory').innerHTML = '<option value="">All categories</option>' + optsHtml;
   }
 
@@ -861,42 +1060,32 @@ initPin();
   function handleEnterKey(e) { if (e.key === 'Enter') { e.preventDefault(); addItem(); } }
   document.getElementById('inName').addEventListener('keydown', handleEnterKey);
   document.getElementById('inQty').addEventListener('keydown', handleEnterKey);
+  document.getElementById('inPrice').addEventListener('keydown', handleEnterKey);
 
+  /* ---------- QR ---------- */
+  function openShareModal() {
+    const modal = document.getElementById('qrModal');
+    const qrDiv = document.getElementById('qrcode');
+    const url = window.location.href;
+    document.getElementById('qrUrlDisplay').textContent = url;
+    qrDiv.innerHTML = '';
+    new QRCode(qrDiv, { text: url, width: 200, height: 200, colorDark: '#1A1714', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
+    modal.style.display = 'flex';
+  }
+  function closeShareModal() { document.getElementById('qrModal').style.display = 'none'; }
+  function copyAppUrl() { navigator.clipboard.writeText(window.location.href).then(() => showToast('Link copied!')); }
+
+  window.addEventListener('click', function(e) {
+    if (e.target === document.getElementById('qrModal')) closeShareModal();
+    if (e.target === document.getElementById('editModal')) closeEdit();
+  });
+
+  /* ---------- INIT ---------- */
   initCategorySelects();
   initQuickPills();
   setToday();
   load();
   render();
-  function openShareModal() {
-  const modal = document.getElementById('qrModal');
-  const qrDiv = document.getElementById('qrcode');
-  const url = window.location.href;
-  document.getElementById('qrUrlDisplay').textContent = url;
-  qrDiv.innerHTML = '';
-  new QRCode(qrDiv, {
-    text: url,
-    width: 200,
-    height: 200,
-    colorDark: '#1A1714',
-    colorLight: '#ffffff',
-    correctLevel: QRCode.CorrectLevel.H
-  });
-  modal.style.display = 'flex';
-}
-
-function closeShareModal() {
-  document.getElementById('qrModal').style.display = 'none';
-}
-
-function copyAppUrl() {
-  const url = window.location.href;
-  navigator.clipboard.writeText(url).then(() => showToast('Link copied!'));
-}
-
-window.addEventListener('click', function(e) {
-  const modal = document.getElementById('qrModal');
-  if (e.target === modal) closeShareModal();
-});
 </script>
 </body>
 </html>
