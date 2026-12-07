@@ -272,6 +272,22 @@
   .edit-item-btn:hover { background: var(--accent-soft); color: var(--accent); }
   .del-item-btn:hover { background: var(--red-soft); color: var(--red); }
 
+  .newround-btn {
+    background: var(--accent); color: white; border: none; border-radius: var(--radius-sm);
+    padding: 7px 12px; font-size: 12px; font-weight: 500; font-family: 'DM Sans', sans-serif;
+    cursor: pointer; display: flex; align-items: center; gap: 5px;
+  }
+  .newround-btn:hover { opacity: 0.88; }
+  .done-banner {
+    display: none; background: var(--green-soft); color: var(--green);
+    border-radius: var(--radius-md); padding: 12px 14px; font-size: 13px; font-weight: 500;
+    margin-bottom: 12px; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .done-banner button {
+    background: var(--green); color: white; border: none; border-radius: var(--radius-sm);
+    padding: 7px 12px; font-size: 12px; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; white-space: nowrap;
+  }
+
   /* ---- EMPTY ---- */
   .empty-state {
     text-align: center; padding: 48px 20px;
@@ -548,6 +564,11 @@
   </div>
   <div class="list-head">
     <div class="section-label">Your list</div>
+    <button class="newround-btn" onclick="newRound()"><i class="ti ti-refresh"></i> Naya list (pichli list se)</button>
+  </div>
+  <div class="done-banner" id="doneBanner">
+    <span>Sab items le liye gaye. Agli baar ke liye wahi list dobara shuru karein?</span>
+    <button onclick="newRound()">Naya list</button>
   </div>
 
   <div class="rations-list" id="rationsList"></div>
@@ -841,17 +862,34 @@
     if (!r) return;
     r.taken = !r.taken;
     if (r.taken) {
-      if (r.price === '' || r.price === null || typeof r.price === 'undefined') {
-        const p = prompt('Price of "' + r.name + '" (Rs)? Leave empty to skip:');
-        const parsed = p === null ? '' : parsePrice(p);
-        r.price = parsed;
-      }
+      const hasPrice = !(r.price === '' || r.price === null || typeof r.price === 'undefined');
+      const p = prompt('"' + r.name + '" ka rate (Rs)' + (hasPrice ? ' — pichla rate bhara hua hai, badla ho to change karein:' : ':'), hasPrice ? r.price : '');
+      if (p !== null) r.price = parsePrice(p);
       recordPrice(r);
     } else {
       // un-taking removes this purchase from the price list
       unrecordPrice(r.id, r.name);
     }
     save(); render();
+  }
+
+  // Start a new shopping round from the last list: same items, all back to Remaining,
+  // each item pre-filled with its last bought rate. Add / delete / edit still work as usual.
+  function newRound() {
+    if (!rations.length) { showToast('Pehle list me items add karein'); return; }
+    if (!confirm('Pichli list se naya list shuru karein?\nSab items "Remaining" ho jayenge aur pichle rate yaad rahenge.')) return;
+    const today = new Date().toISOString().split('T')[0];
+    rations.forEach(r => {
+      const e = prices[r.name.trim().toLowerCase()];
+      if (e && e.history.length) {
+        const h = sortedHistory(e);
+        r.price = h[h.length - 1].price;
+      }
+      r.id = uid();      // new id so old price history is not overwritten
+      r.taken = false;
+      r.date = today;
+    });
+    save(); render(); showToast('Naya list tayyar hai');
   }
 
   function deleteItem(id) {
@@ -931,6 +969,8 @@
     if (fCat) list = list.filter(r => (r.category || 'other') === fCat);
     updateStats(list);
     renderPrices();
+    document.getElementById('doneBanner').style.display =
+      (rations.length && rations.every(r => r.taken)) ? 'flex' : 'none';
 
     const grouped = {};
     list.forEach(r => { const cat = r.category || 'other'; (grouped[cat] = grouped[cat] || []).push(r); });
@@ -959,7 +999,7 @@
             <span class="item-name ${r.taken ? 'taken' : ''}">${esc(r.name)}</span>
             <div class="item-sub">
               ${r.qty ? `<span class="item-qty">${esc(r.qty)}</span>` : ''}
-              ${r.price !== '' && r.price !== null && typeof r.price !== 'undefined' ? `<span class="item-price">${money(r.price)}</span>` : ''}
+              ${r.price !== '' && r.price !== null && typeof r.price !== 'undefined' ? `<span class="item-price">${r.taken ? '' : 'Pichla rate: '}${money(r.price)}</span>` : ''}
               <span class="item-date">${formatDate(r.date)}</span>
             </div>
           </div>
